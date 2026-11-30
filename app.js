@@ -372,7 +372,8 @@ function isTyping() {
 function paint(force = false) {
   S.view = isTablet() ? 'tablet' : 'owner';
   document.body.dataset.view = S.view;
-  if (!force && isTyping()) { S.pendingPaint = true; return; }
+  // 누르는 도중에 화면이 다시 그려지면 탭이 씹히므로, 손을 뗄 때까지 미룹니다.
+  if (!force && (isTyping() || pointerHeld)) { S.pendingPaint = true; return; }
   S.pendingPaint = false;
 
   const app = document.getElementById('app');
@@ -1544,7 +1545,19 @@ async function tabletReset() {
 /* ------------------------------------------------------------
    9. 이벤트
    ------------------------------------------------------------ */
+let pointerHeld = false;
+
 function bindEvents() {
+  document.addEventListener('pointerdown', () => { pointerHeld = true; }, true);
+  document.addEventListener('pointerup', () => {
+    pointerHeld = false;
+    if (S.pendingPaint) setTimeout(() => paint(false), 30);
+  }, true);
+  document.addEventListener('pointercancel', () => {
+    pointerHeld = false;
+    if (S.pendingPaint) setTimeout(() => paint(false), 30);
+  }, true);
+
   document.addEventListener('click', async (ev) => {
     const el = ev.target.closest('[data-action]');
     if (!el) return;
