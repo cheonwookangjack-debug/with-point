@@ -412,7 +412,7 @@ function applyTabletCouponChoice() {
   const c = customerOf(S.owner.key);
   if (!c) return;
   const checkin = activeCheckinFor(c.key);
-  const wanted = checkin && Array.isArray(checkin.couponIds) ? checkin.couponIds[0] : null;
+  const wanted = checkin && checkin.couponId ? checkin.couponId : null;
   if (wanted && wanted !== S.owner.lastCustomerCoupon) {
     const owned = ownedCoupons(c).some((x) => x.id === wanted);
     if (owned) {
@@ -471,7 +471,7 @@ function listItemsHTML() {
   }
   return list.map((c) => {
     const checkin = activeCheckinFor(c.key);
-    const hasTicket = checkin && Array.isArray(checkin.couponIds) && checkin.couponIds.length > 0;
+    const hasTicket = checkin && checkin.couponId;
     const visits = c.visits || 0;
     return `<button class="customer" data-action="open-customer" data-key="${esc(c.key)}">
       <div class="avatar">${esc((c.name || '?').trim().charAt(0))}</div>
@@ -621,7 +621,7 @@ function detailHTML() {
             </button>`).join('')
             : `<div class="empty" style="padding:26px 16px;"><span class="emoji">🎟️</span>보유 쿠폰이 없어요.<br>아래 <b>쿠폰 주기</b>에서 바로 발급할 수 있어요.</div>`}
         </div>
-        ${checkin && Array.isArray(checkin.couponIds) && checkin.couponIds.length
+        ${checkin && checkin.couponId
           ? `<p class="seg-note">손님이 태블릿에서 쿠폰을 선택했어요. 자동 적용됩니다.</p>` : ''}
       </section>
 
@@ -962,6 +962,7 @@ function tabletInputHTML() {
         <p class="t-error" id="t-error">${esc(S.tablet.error)}</p>
       </div>
       <p class="t-foot">처음 방문이시면 자동으로 회원가입 쿠폰 5,000원이 발급됩니다.</p>
+      ${store.mode === 'demo' ? '<p class="t-hint" style="margin-top:4px;">데모 모드 (로컬 저장) — Firebase 연결 전</p>' : ''}
     </main>
   </div>`;
 }
@@ -1114,10 +1115,10 @@ async function openCustomer(key) {
     S.owner.lastCustomerCoupon = null;
 
     const checkin = activeCheckinFor(key);
-    if (checkin && Array.isArray(checkin.couponIds) && checkin.couponIds.length) {
+    if (checkin && checkin.couponId) {
       const c = customerOf(key);
       const owned = ownedCoupons(c).map((x) => x.id);
-      const wanted = checkin.couponIds.find((id) => owned.includes(id));
+      const wanted = owned.includes(checkin.couponId) ? checkin.couponId : null;
       if (wanted) { S.owner.couponId = wanted; S.owner.lastCustomerCoupon = wanted; }
     }
     paint(true);
@@ -1479,7 +1480,7 @@ async function tabletSubmit() {
     phone: fmtPhone(phoneDigits),
     at: now,
     active: true,
-    couponIds: [],
+    couponId: '',
   };
   patch[`live/${sid}`] = null;
   patch[`done/${sid}`] = null;
@@ -1513,7 +1514,7 @@ async function tabletToggleCoupon(id) {
   const next = S.tablet.selectedCouponId === id ? null : id;
   S.tablet.selectedCouponId = next;
   try {
-    await store.set(`checkins/${sid}/couponIds`, next ? [next] : []);
+    await store.set(`checkins/${sid}/couponId`, next || '');
   } catch (e) { console.warn(e); }
   tabletStartTimer(15000, '자동 초기화');
   paint(true);
@@ -1840,7 +1841,9 @@ function initTheme() {
 async function ensureDefaults() {
   const s = db().settings;
   if (!s) {
-    await store.set('settings', { storeName: '위드', pinEnabled: false, pinHash: null, createdAt: Date.now() });
+    // 공개 주소이므로 첫 설정부터 잠금을 켜 둡니다 (기본 PIN 0000).
+    const hash = await sha256('0000');
+    await store.set('settings', { storeName: '위드', pinEnabled: true, pinHash: hash, createdAt: Date.now() });
   }
   if (!db().templates) {
     await store.set(`templates/${SIGNUP_TEMPLATE.id}`, SIGNUP_TEMPLATE);
