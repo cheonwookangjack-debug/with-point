@@ -3,7 +3,7 @@
    - 이미지/폰트: 캐시 우선
    - 오프라인이면 마지막으로 받은 화면을 보여줍니다.
 */
-const CACHE = 'with-points-v1.0.0';
+const CACHE = 'with-points-v1.0.1';
 const SHELL = [
   './',
   './index.html',
@@ -48,7 +48,7 @@ self.addEventListener('fetch', (event) => {
 
   if (isDocument || isCode) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
