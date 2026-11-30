@@ -1871,6 +1871,7 @@ function updateClock() {
 async function boot() {
   initTheme();
   bindEvents();
+  registerSW();
   await store.init();
   store.subscribe(schedulePaint);
 
@@ -1900,12 +1901,11 @@ async function boot() {
     }
   });
 
-  // 서비스 워커
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW 등록 실패', e));
-    });
-  }
+function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+  const register = () => navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW 등록 실패', e));
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, { once: true });
 }
 
 boot();
