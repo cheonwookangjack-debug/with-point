@@ -936,7 +936,10 @@ function tabletHTML() {
 function tabletTopbarHTML() {
   return `<header class="t-topbar">
     ${brandHTML('방문 등록')}
-    <div class="t-clock" id="t-clock">${timeStr(Date.now())}</div>
+    <div class="t-top-right">
+      <div class="t-clock" id="t-clock">${timeStr(Date.now())}</div>
+      <a class="t-owner" href="./" title="사장님 화면">사장님</a>
+    </div>
   </header>`;
 }
 
