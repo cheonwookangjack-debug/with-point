@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="위드">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#2D6A4F"/>
+      <stop offset="0.55" stop-color="#1B4332"/>
+      <stop offset="1" stop-color="#0B2A1D"/>
+    </linearGradient>
+    <linearGradient id="coin" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#FFDE7A"/>
+      <stop offset="0.55" stop-color="#F4C430"/>
+      <stop offset="1" stop-color="#DFA90F"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="150" fill="url(#coin)" filter="url(#soft)"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#FFE9A8" stroke-opacity="0.55" stroke-width="6"/>
+  <path d="M190 212 L222 300 L256 242 L290 300 L322 212"
+        fill="none" stroke="#14452F" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M256 82 v26 M256 404 v26 M82 256 h26 M404 256 h26"
+        stroke="#F4C430" stroke-opacity="0.75" stroke-width="14" stroke-linecap="round"/>
+</svg>
