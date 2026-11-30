@@ -1900,6 +1900,7 @@ async function boot() {
       }
     }
   });
+}
 
 function registerSW() {
   if (!('serviceWorker' in navigator)) return;
